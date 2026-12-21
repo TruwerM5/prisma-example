@@ -7,18 +7,18 @@ import { UserAndJwtExpirationResponse } from "@shop/contracts";
 export class AuthMiddleware implements NestMiddleware {
   constructor(private jwtService: JwtService) {}
 
-  async use(req: OptionalAuthenticatedRequest, res: Response, next: NextFunction) {
-    const jwt: string | undefined = req.cookies?.jwt;
+  async use(request: OptionalAuthenticatedRequest, response: Response, next: NextFunction) {
+    const jwt: string | undefined = request.cookies?.jwt;
     if (!jwt) {
       next();
       return;
     }
     try {
       const payload: UserAndJwtExpirationResponse = await this.jwtService.verifyAsync(jwt);
-      req.user = payload;
+      request.user = payload;
     } catch {
-      req.user = undefined;
-      res.clearCookie("jwt", {
+      request.user = undefined;
+      response.clearCookie("jwt", {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",

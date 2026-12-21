@@ -46,10 +46,10 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<UserResponse> {
     const cartToken: string | undefined = request.cookies?.cartToken;
-    const { access_token, newCartToken, ...user } = await this.authService.signIn(credentials, cartToken);
+    const { access_token, responseCartToken, ...user } = await this.authService.signIn(credentials, cartToken);
     response.cookie("jwt", access_token, this.cookieOptions);
-    if (newCartToken) {
-      response.cookie("cartToken", newCartToken, {
+    if (responseCartToken) {
+      response.cookie("cartToken", responseCartToken, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",

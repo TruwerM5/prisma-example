@@ -120,6 +120,17 @@ export class CartService {
     return cart;
   }
 
+  async getUserCartToken(userId: number) {
+    return this.prisma.cart.findUnique({
+      where: {
+        userId,
+      },
+      select: {
+        token: true,
+      },
+    });
+  }
+
   async mergeCarts(userId: number, cartToken: string) {
     return this.prisma.$transaction(async (tx) => {
       const userCart = await tx.cart.findUnique({

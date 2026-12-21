@@ -78,7 +78,7 @@ export class AuthService {
 
   async signIn(credentials: LoginDto, cartToken?: string): Promise<AuthenticatedUserResponse> {
     const { email, password: inputPassword } = credentials;
-    let newCartToken: string | undefined = undefined;
+    let responseCartToken: string | undefined = undefined;
     const user = await this.prisma.user.findUnique({
       where: {
         email,
@@ -100,15 +100,20 @@ export class AuthService {
 
     const result = this.getUserPayload(user);
     const access_token = await this.jwtService.signAsync(result);
-
-    if (cartToken) {
-      newCartToken = (await this.cartService.mergeCarts(result.userId, cartToken)) || "";
+    const existingCartToken = await this.cartService.getUserCartToken(result.userId);
+    if (existingCartToken?.token) {
+      responseCartToken = existingCartToken.token;
+    } else if (cartToken && !existingCartToken?.token) {
+      responseCartToken = cartToken;
+    }
+    if (cartToken && existingCartToken?.token) {
+      responseCartToken = (await this.cartService.mergeCarts(result.userId, cartToken)) || "";
     }
 
     return {
       ...result,
       access_token,
-      newCartToken,
+      responseCartToken,
     };
   }
 
