@@ -20,11 +20,12 @@ export class CartController {
     @Res({ passthrough: true }) response: Response,
     @Body("productId", ParseIntPipe) productId: number,
   ): Promise<GetCartResponse> {
-    const cartToken: string | undefined = request.cookies?.cartToken;
+    let cartToken: string | undefined = request.cookies?.cartToken;
     const userId = request.user?.userId;
     const result = await this.cartService.addToCart(productId, cartToken, userId);
     if (!cartToken) {
-      response.cookie("cartToken", result.cartToken, {
+      cartToken = result.cartToken;
+      response.cookie("cartToken", cartToken, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",

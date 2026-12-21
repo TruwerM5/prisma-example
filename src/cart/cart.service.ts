@@ -53,8 +53,10 @@ export class CartService {
         quantity: 1,
       },
       where: {
-        cartId: cart.cartId,
-        productId,
+        cartId_productId: {
+          cartId: cart.cartId,
+          productId,
+        },
       },
       update: {
         quantity: {
@@ -72,7 +74,7 @@ export class CartService {
       items: null,
     };
 
-    if (!cartToken && !userId) {
+    if (!cartToken) {
       return emptyCart;
     }
 
