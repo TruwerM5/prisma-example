@@ -63,7 +63,7 @@ model Product {
   productImages  ProductImages[]
   productDetails ProductDetails?
   orderItem      OrderItem?
-  cartItems      CartItem?
+  cartItems      CartItem[]
   wishlist       Wishlist?
 
   @@unique([sellerId, name])
@@ -114,7 +114,7 @@ model CartItem {
   cartItemId Int @id @default(autoincrement()) @map("cart_item_id")
 
   cartId    Int @map("cart_id")
-  productId Int @unique @map("product_id")
+  productId Int @map("product_id")
 
   quantity Int @default(1)
 
