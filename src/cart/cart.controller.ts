@@ -1,8 +1,9 @@
-import { Controller, Post, Get, Req, Res, Body, ParseIntPipe } from "@nestjs/common";
+import { Controller, Post, Get, Req, Res, Body, ParseIntPipe, Patch, Param, BadRequestException } from "@nestjs/common";
 import { CartService } from "./cart.service";
 import type { Response } from "express";
 import type { OptionalAuthenticatedRequest } from "types";
 import type { GetCartResponse } from "@shop/contracts";
+import { UpdateCartItemDto } from "./dto/update-cart.dto";
 @Controller("cart")
 export class CartController {
   constructor(private readonly cartService: CartService) {}
@@ -33,5 +34,20 @@ export class CartController {
       });
     }
     return this.cartService.getCart(cartToken, userId);
+  }
+
+  @Patch("set-quantity/:id")
+  async removeFromCart(
+    @Param("id", ParseIntPipe) productId: number,
+    @Req() request: OptionalAuthenticatedRequest,
+    @Body() body: UpdateCartItemDto,
+  ): Promise<GetCartResponse | undefined> {
+    const cartToken = request.cookies.cartToken;
+    const userId = request.user?.userId;
+    const result = await this.cartService.setProductQuantity(productId, body.quantity, cartToken, userId);
+    if (!result) {
+      throw new BadRequestException();
+    }
+    return result;
   }
 }

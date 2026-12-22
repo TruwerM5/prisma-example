@@ -68,6 +68,56 @@ export class CartService {
     return { cartToken: cart.token };
   }
 
+  async setProductQuantity(productId: number, quantity: number, cartToken?: string, userId?: number) {
+    if (userId === undefined && !cartToken) {
+      throw new BadRequestException("Cart identifier is required");
+    }
+    await this.prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.findFirst({
+        where: userId !== undefined ? { userId } : { token: cartToken, userId: null },
+        select: {
+          cartId: true,
+        },
+      });
+      if (!cart) {
+        return;
+      }
+
+      if (quantity > 0) {
+        await tx.cartItem.update({
+          where: {
+            cartId_productId: {
+              cartId: cart.cartId,
+              productId,
+            },
+          },
+          data: {
+            quantity,
+          },
+        });
+      } else {
+        await tx.cartItem.delete({
+          where: {
+            cartId_productId: {
+              cartId: cart.cartId,
+              productId,
+            },
+          },
+        });
+
+        await tx.cart.deleteMany({
+          where: {
+            cartId: cart.cartId,
+            items: {
+              none: {},
+            },
+          },
+        });
+      }
+    });
+    return this.getCart(cartToken, userId);
+  }
+
   async getCart(cartToken?: string, userId?: number): Promise<GetCartResponse> {
     const emptyCart = {
       cartId: null,
