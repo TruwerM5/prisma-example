@@ -138,7 +138,6 @@ export class CartService {
             'cartItemId', c2.cart_item_id,
             'productId', p.product_id,
             'productName', p.name,
-            'productPrice', p.price,
             'productImage', (
               SELECT
                 image_path
@@ -255,6 +254,20 @@ export class CartService {
 
         return userCart.token;
       }
+    });
+  }
+
+  async removeItemFromCart(cartItemId: number, token: string) {
+    return this.prisma.cartItem.delete({
+      where: {
+        cartItemId,
+        cart: {
+          token,
+        },
+      },
+      select: {
+        cartItemId: true,
+      },
     });
   }
 

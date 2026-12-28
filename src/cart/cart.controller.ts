@@ -1,8 +1,20 @@
-import { Controller, Post, Get, Req, Res, Body, ParseIntPipe, Patch, Param, BadRequestException } from "@nestjs/common";
+import {
+  Controller,
+  Post,
+  Get,
+  Req,
+  Res,
+  Body,
+  ParseIntPipe,
+  Patch,
+  Param,
+  BadRequestException,
+  Delete,
+} from "@nestjs/common";
 import { CartService } from "./cart.service";
 import type { Response } from "express";
 import type { OptionalAuthenticatedRequest } from "types";
-import type { GetCartResponse } from "@shop/contracts";
+import type { GetCartResponse, DeleteCartItemResponse } from "@shop/contracts";
 import { UpdateCartItemDto } from "./dto/update-cart.dto";
 @Controller("cart")
 export class CartController {
@@ -38,7 +50,7 @@ export class CartController {
   }
 
   @Patch("set-quantity/:id")
-  async removeFromCart(
+  async setProductQuantity(
     @Param("id", ParseIntPipe) productId: number,
     @Req() request: OptionalAuthenticatedRequest,
     @Body() body: UpdateCartItemDto,
@@ -50,5 +62,17 @@ export class CartController {
       throw new BadRequestException();
     }
     return result;
+  }
+
+  @Delete("remove-item/:id")
+  async removeItemFromCart(
+    @Param("id", ParseIntPipe) cartItemId: number,
+    @Req() request: OptionalAuthenticatedRequest,
+  ): Promise<DeleteCartItemResponse | undefined> {
+    const cartToken = request.cookies.cartToken;
+    if (!cartToken) {
+      throw new BadRequestException();
+    }
+    return this.cartService.removeItemFromCart(cartItemId, cartToken);
   }
 }
