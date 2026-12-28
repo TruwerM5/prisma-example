@@ -30,9 +30,13 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Get()
-  async getIsAuthenticated(@Req() request: OptionalAuthenticatedRequest) {
+  async getIsAuthenticated(
+    @Req() request: OptionalAuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const jwt: string | undefined = request.cookies?.jwt;
     if (!jwt) {
+      response.clearCookie("cartToken");
       return { userId: null };
     }
     return this.authService.getUser(jwt);
@@ -82,7 +86,6 @@ export class AuthController {
     try {
       response.clearCookie("jwt");
       response.clearCookie("cartToken");
-      response.clearCookie("ouath_gh_state");
       return { success: true };
     } catch {
       throw new BadRequestException();
