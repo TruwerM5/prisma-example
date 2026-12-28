@@ -33,7 +33,8 @@ export class CartController {
         maxAge: 30 * 24 * 60 * 60 * 1000,
       });
     }
-    return this.cartService.getCart(cartToken, userId);
+    const cart = await this.cartService.getCart(cartToken, userId);
+    return cart;
   }
 
   @Patch("set-quantity/:id")
