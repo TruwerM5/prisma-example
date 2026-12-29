@@ -14,7 +14,7 @@ import {
 import { CartService } from "./cart.service";
 import type { Response } from "express";
 import type { OptionalAuthenticatedRequest } from "types";
-import type { GetCartResponse, DeleteCartItemResponse } from "@shop/contracts";
+import type { GetCartResponse, DeleteCartItemResponse, DeleteAllCartItemsResponse } from "@shop/contracts";
 import { UpdateCartItemDto } from "./dto/update-cart.dto";
 @Controller("cart")
 export class CartController {
@@ -77,7 +77,7 @@ export class CartController {
   }
 
   @Delete("clear")
-  async clearCart(@Req() request: OptionalAuthenticatedRequest) {
+  async clearCart(@Req() request: OptionalAuthenticatedRequest): Promise<DeleteAllCartItemsResponse> {
     const cartToken = request.cookies.cartToken;
     return this.cartService.deleteAllCartItems(cartToken);
   }
