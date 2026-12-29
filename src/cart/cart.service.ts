@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
 import { PrismaService } from "src/prisma.service";
 import { ProductsService } from "src/products/products.service";
-import { GetCartResponse } from "@shop/contracts";
+import { DeleteAllCartItemsResponse, GetCartResponse } from "@shop/contracts";
 @Injectable()
 export class CartService {
   constructor(
@@ -267,6 +267,19 @@ export class CartService {
       },
       select: {
         cartItemId: true,
+      },
+    });
+  }
+
+  async deleteAllCartItems(cartToken?: string): Promise<DeleteAllCartItemsResponse> {
+    if (!cartToken) {
+      throw new ForbiddenException();
+    }
+    return this.prisma.cartItem.deleteMany({
+      where: {
+        cart: {
+          token: cartToken,
+        },
       },
     });
   }

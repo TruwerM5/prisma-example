@@ -68,11 +68,17 @@ export class CartController {
   async removeItemFromCart(
     @Param("id", ParseIntPipe) cartItemId: number,
     @Req() request: OptionalAuthenticatedRequest,
-  ): Promise<DeleteCartItemResponse | undefined> {
+  ): Promise<DeleteCartItemResponse> {
     const cartToken = request.cookies.cartToken;
     if (!cartToken) {
       throw new BadRequestException();
     }
     return this.cartService.removeItemFromCart(cartItemId, cartToken);
+  }
+
+  @Delete("clear")
+  async clearCart(@Req() request: OptionalAuthenticatedRequest) {
+    const cartToken = request.cookies.cartToken;
+    return this.cartService.deleteAllCartItems(cartToken);
   }
 }
